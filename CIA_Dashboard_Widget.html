@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CIA Layer Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:     #0d1117;
+  --panel:  #161b22;
+  --border: #21262d;
+  --accent: #00b4d8;
+  --accent2:#f77f00;
+  --text:   #e6edf3;
+  --muted:  #7d8590;
+  --danger: #f85149;
+  --success:#3fb950;
+  --card:   #1c2128;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 16px;
+  min-height: 100vh;
+}
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.section { margin-bottom: 20px; }
+
+/* ── RESOLUTION BUTTONS ── */
+.res-buttons {
+  display: flex;
+  gap: 6px;
+}
+.res-btn {
+  flex: 1;
+  padding: 9px 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .2s;
+  text-align: center;
+}
+.res-btn:hover  { border-color: var(--accent); color: var(--accent); }
+.res-btn.active {
+  background: rgba(0,180,216,.12);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── ACTIVITY DROPDOWN ── */
+.custom-select {
+  width: 100%;
+  padding: 10px 32px 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237d8590' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  transition: border-color .2s;
+}
+.custom-select:focus { outline: none; border-color: var(--accent); }
+.custom-select option, .custom-select optgroup { background: var(--panel); }
+
+/* ── STATUS BAR ── */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  flex-shrink: 0;
+  animation: pulse 2s infinite;
+}
+.status-dot.error { background: var(--danger); animation: none; }
+@keyframes pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: .4; }
+}
+.status-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ── LEGEND ── */
+.legend-bar {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, #ffffcc, #fd8d3c, #bd0026);
+  margin-bottom: 8px;
+}
+.legend-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* ── APPLY BUTTON ── */
+.apply-btn {
+  width: 100%;
+  padding: 11px;
+  background: linear-gradient(135deg, var(--accent), #0077b6);
+  border: none;
+  border-radius: 6px;
+  color: #000;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: opacity .2s, transform .1s;
+  margin-top: 4px;
+}
+.apply-btn:hover   { opacity: .9; }
+.apply-btn:active  { transform: scale(.98); }
+
+/* ── CURRENT SELECTION DISPLAY ── */
+.current-display {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+.current-display .label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.current-display .value {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* ── INSTRUCTIONS ── */
+.instructions {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+  padding: 10px 12px;
+  background: var(--card);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+.instructions strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<!-- STATUS -->
+<div class="status-bar">
+  <div class="status-dot" id="statusDot"></div>
+  <span class="status-text" id="statusText">Dashboard connected</span>
+</div>
+
+<!-- RESOLUTION -->
+<div class="section">
+  <div class="section-label">Grid Resolution</div>
+  <div class="res-buttons">
+    <button class="res-btn" data-res="1000" onclick="selectResolution('1000')">1000m</button>
+    <button class="res-btn" data-res="500"  onclick="selectResolution('500')">500m</button>
+    <button class="res-btn active" data-res="250" onclick="selectResolution('250')">250m</button>
+  </div>
+</div>
+
+<!-- ACTIVITY -->
+<div class="section">
+  <div class="section-label">Sectoral Activity</div>
+  <select class="custom-select" id="activitySelect" onchange="selectActivity(this.value)">
+    <option value="CIA_Norm">— Total CIA (Normalised) —</option>
+    <optgroup label="Normalised Sectoral CIA">
+      <option value="CIAn_Ports_Area">CIA — Ports</option>
+      <option value="CIAn_Coastal_De">CIA — Coastal Defence</option>
+      <option value="CIAn_Dumbing_Ar">CIA — Dumping Areas</option>
+      <option value="CIAn_Destilatio">CIA — Desalination</option>
+      <option value="CIAn_Ancorage_A">CIA — Anchorage</option>
+      <option value="CIAn_Aquacultur">CIA — Aquaculture</option>
+      <option value="CIAn_Military_" >CIA — Military Areas</option>
+      <option value="CIAn_Ship_Route">CIA — Shipping Routes</option>
+      <option value="CIAn_Discharge_">CIA — Discharge Points</option>
+      <option value="CIAn_Fluids_Dis">CIA — Fluids Disposal</option>
+    </optgroup>
+  </select>
+
+  <!-- Current selection display -->
+  <div class="current-display">
+    <div class="label">Active layer</div>
+    <div class="value" id="currentDisplay">CIA_250m → Total CIA</div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="section">
+  <div class="section-label">CIA Score Legend</div>
+  <div class="legend-bar"></div>
+  <div class="legend-labels">
+    <span>0.00 Low</span>
+    <span>0.50</span>
+    <span>1.00 High</span>
+  </div>
+</div>
+
+<!-- APPLY -->
+<button class="apply-btn" onclick="applyToMap()">
+  ▶ Apply to Map
+</button>
+
+<!-- INSTRUCTIONS -->
+<div class="section" style="margin-top:20px">
+  <div class="section-label">How to use</div>
+  <div class="instructions">
+    <strong>1.</strong> Select grid resolution (250m / 500m / 1000m)<br>
+    <strong>2.</strong> Select sectoral activity from dropdown<br>
+    <strong>3.</strong> Click <strong>Apply to Map</strong><br>
+    <strong>4.</strong> The map layer visibility updates automatically
+  </div>
+</div>
+
+<script>
+// ── LAYER IDs ──
+// These must match the layer names in your ArcGIS Dashboard map widget.
+// Go to Dashboard → Map widget settings → note exact layer names.
+const LAYER_IDS = {
+  '1000': 'CIA_1000m',
+  '500':  'CIA_500m',
+  '250':  'CIA_250m'
+};
+
+// ── FIELD LABELS ──
+const FIELD_LABELS = {
+  'CIA_Norm':       'Total CIA (Normalised)',
+  'CIAn_Ports_Area':'CIA — Ports',
+  'CIAn_Coastal_De':'CIA — Coastal Defence',
+  'CIAn_Dumbing_Ar':'CIA — Dumping Areas',
+  'CIAn_Destilatio':'CIA — Desalination',
+  'CIAn_Ancorage_A':'CIA — Anchorage',
+  'CIAn_Aquacultur':'CIA — Aquaculture',
+  'CIAn_Military_' :'CIA — Military Areas',
+  'CIAn_Ship_Route':'CIA — Shipping Routes',
+  'CIAn_Discharge_':'CIA — Discharge Points',
+  'CIAn_Fluids_Dis':'CIA — Fluids Disposal'
+};
+
+// ── STATE ──
+let currentRes   = '250';
+let currentField = 'CIA_Norm';
+
+// ── SELECT RESOLUTION ──
+function selectResolution(res) {
+  currentRes = res;
+  document.querySelectorAll('.res-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.res === res)
+  );
+  updateDisplay();
+}
+
+// ── SELECT ACTIVITY ──
+function selectActivity(field) {
+  currentField = field;
+  updateDisplay();
+}
+
+// ── UPDATE DISPLAY ──
+function updateDisplay() {
+  const label = FIELD_LABELS[currentField] || currentField;
+  document.getElementById('currentDisplay').textContent =
+    `CIA_${currentRes}m → ${label}`;
+}
+
+// ── APPLY TO MAP ──
+// Communicates with ArcGIS Dashboard via postMessage API
+function applyToMap() {
+  const targetLayer = LAYER_IDS[currentRes];
+
+  // Message to ArcGIS Dashboard to toggle layer visibility
+  const visibilityMessage = {
+    type: 'dashboard',
+    action: 'setLayerVisibility',
+    layers: Object.entries(LAYER_IDS).map(([res, id]) => ({
+      layerId: id,
+      visible: res === currentRes
+    }))
+  };
+
+  // Message to update map renderer field
+  const rendererMessage = {
+    type: 'dashboard',
+    action: 'updateRenderer',
+    layerId: targetLayer,
+    field: currentField
+  };
+
+  try {
+    window.parent.postMessage(visibilityMessage, '*');
+    window.parent.postMessage(rendererMessage, '*');
+    setStatus('Applied: ' + targetLayer + ' → ' + currentField, false);
+  } catch(e) {
+    setStatus('Error: ' + e.message, true);
+  }
+}
+
+// ── STATUS ──
+function setStatus(msg, isError) {
+  const dot  = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  dot.className  = 'status-dot' + (isError ? ' error' : '');
+  text.textContent = msg;
+  if (!isError) {
+    setTimeout(() => {
+      dot.className  = 'status-dot';
+      text.textContent = 'Dashboard connected';
+    }, 3000);
+  }
+}
+
+// ── LISTEN FOR MESSAGES FROM DASHBOARD ──
+window.addEventListener('message', function(event) {
+  if (event.data && event.data.type === 'dashboard') {
+    setStatus('Message received from dashboard', false);
+  }
+});
+
+// ── INIT ──
+updateDisplay();
+</script>
+</body>
+</html>
